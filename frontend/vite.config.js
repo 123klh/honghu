@@ -42,9 +42,10 @@ export default defineConfig({
     })
   ],
   server: {
-    port: 7401,
+    host: '127.0.0.1',
+    port: 5173,
     proxy: {
-      '/api': { target: process.env.HONGHU_BACKEND_URL || 'http://localhost:8080', changeOrigin: true }
+      '/api': { target: process.env.HONGHU_BACKEND_URL || 'http://127.0.0.1:8080', changeOrigin: true }
     }
   }
 })

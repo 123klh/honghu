@@ -7,7 +7,7 @@ $backendDirectory = Join-Path $projectRoot 'backend'
 $frontendDirectory = Join-Path $projectRoot 'frontend'
 $jarPath = Join-Path $backendDirectory 'target\honghu-backend-1.0.1.jar'
 $logDirectory = Join-Path $projectRoot 'logs'
-$backendPort = 18080
+$backendPort = 8080
 $backendUrl = "http://127.0.0.1:$backendPort"
 
 function Test-Application {
@@ -42,12 +42,12 @@ try {
     $javaPath = (Get-Command java.exe -ErrorAction Stop).Source
     $npmPath = (Get-Command npm.cmd -ErrorAction Stop).Source
     $backendReady = Test-Application "$backendUrl/api/health" 'honghu-backend'
-    $frontendReady = Test-Application 'http://localhost:7401/' '波波公考'
+    $frontendReady = Test-Application 'http://127.0.0.1:5173/' '波波公考'
     if (-not $backendReady -and (Get-NetTCPConnection -LocalPort $backendPort -State Listen -ErrorAction SilentlyContinue)) {
         throw "Port $backendPort is occupied by another service."
     }
-    if (-not $frontendReady -and (Get-NetTCPConnection -LocalPort 7401 -State Listen -ErrorAction SilentlyContinue)) {
-        throw 'Port 7401 is occupied by another service.'
+    if (-not $frontendReady -and (Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue)) {
+        throw 'Port 5173 is occupied by another service.'
     }
 
     $mysqlService = Get-Service -Name MySQL80 -ErrorAction SilentlyContinue
@@ -64,7 +64,7 @@ try {
 
     New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
     if (-not $backendReady) {
-        $passwordFile = Join-Path $env:LOCALAPPDATA 'Honghu\mysql-localhost-13306-root.xml'
+        $passwordFile = Join-Path $env:LOCALAPPDATA 'Honghu\mysql-localhost-3306-root.xml'
         $useLocalPassword = -not ($env:HONGHU_DB_URL -or $env:HONGHU_DB_PASSWORD -or ($env:HONGHU_DB_USER -and $env:HONGHU_DB_USER -cne 'root') -or $env:SPRING_DATASOURCE_URL -or $env:SPRING_DATASOURCE_USERNAME -or $env:SPRING_DATASOURCE_PASSWORD)
         $securePassword = $null
         $loadedPassword = $false
@@ -124,13 +124,13 @@ try {
         $env:HONGHU_BACKEND_URL = $backendUrl
         $npmArguments = '""{0}" run dev -- --strictPort"' -f $npmPath
         $frontendProcess = Start-Process -FilePath $env:ComSpec -ArgumentList @('/d', '/c', $npmArguments) -WorkingDirectory $frontendDirectory -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDirectory 'frontend.log') -RedirectStandardError (Join-Path $logDirectory 'frontend-error.log') -PassThru
-        Wait-Application 'http://localhost:7401/' '波波公考' $frontendProcess
+        Wait-Application 'http://127.0.0.1:5173/' '波波公考' $frontendProcess
         Write-Host 'Frontend is ready.'
     } else {
         Write-Host 'Frontend is already running.'
     }
 
-    Start-Process 'http://localhost:7401/'
+    Start-Process 'http://127.0.0.1:5173/'
     Write-Host ''
     Write-Host '波波公考已启动，浏览器正在打开。' -ForegroundColor Green
     Write-Host "日志位置：$logDirectory"
